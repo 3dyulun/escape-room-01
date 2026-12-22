@@ -88,15 +88,15 @@ const bottleAt = (i) => {
   return { x: rack.x + 26 + col * 92, y: rack.y + 34 + row * 108, w: 64, h: 92 };
 };
 const labelAt = (i) => ({ x: 492 + i * 118, y: 210, w: 104, h: 150 });
-const keypad = { x: 492, y: 386, w: 340, h: 206 };
+const keypad = { x: 488, y: 382, w: 348, h: 216 };
 const keyAt = (n) => { // 1..9, then clear 0 enter row
   const idx = n === 'C' ? 9 : n === 0 ? 10 : n === 'E' ? 11 : n - 1;
   const col = idx % 3, row = Math.floor(idx / 3);
-  return { x: keypad.x + 12 + col * 108, y: keypad.y + 52 + row * 38, w: 100, h: 34 };
+  return { x: keypad.x + 10 + col * 110, y: keypad.y + 50 + row * 40, w: 104, h: 37 };
 };
-const lanternAt = (i) => ({ x: [150, 430, 830, 1096][i], y: 126, r: 38 });
+const lanternAt = (i) => ({ x: [150, 430, 830, 1096][i], y: 128, r: 44 });
 const door = { x: 1072, y: 196, w: 152, h: 392 };
-const btnHint = { x: 1052, y: 620, w: 172, h: 52 };
+const btnHint = { x: 1036, y: 616, w: 196, h: 60 };
 const btnPlay = { x: 490, y: 520, w: 300, h: 72 };
 const btnAgain = { x: 490, y: 540, w: 300, h: 64 };
 const inRect = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
@@ -111,7 +111,7 @@ function startGame() {
 }
 function useHint() {
   if (S.mode !== 'play') return;
-  S.hints++; S.hintPulseUntil = performance.now() + 4000; S.lastActionAt = performance.now();
+  S.hints++; S.hintPulseUntil = performance.now() + 5500; S.lastActionAt = performance.now();
   if (S.stage === 1) { S.hintTarget = 'bottle'; say('提示：爪印最密嗰支酒樽後面有嘢'); }
   else if (S.stage === 2) { S.hintTarget = 'labels'; say('提示：由左至右讀標籤大數字，' + CODE.join(' ')); }
   else if (S.stage === 3) { S.hintTarget = 'lantern'; S.replayAt = performance.now(); say('提示：睇住燈籠閃嘅次序，跟住點'); }
@@ -125,7 +125,7 @@ function clickBottle(i) {
     say('搵到銅鎖匙！第一把鎖開咗，睇標籤入密碼');
   } else {
     S.wobble[i] = performance.now(); sClick();
-    say(S.bottleClicks >= 2 ? '呢支唔係，留意邊支酒樽發緊金光，爪印指住佢' : '呢支後面冇嘢，再試其他');
+    say(S.bottleClicks >= 1 ? '呢支唔係，留意邊支酒樽發緊金光，爪印指住佢' : '呢支後面冇嘢，再試其他');
   }
 }
 function pressKey(n) {
@@ -162,7 +162,7 @@ function clickLantern(i) {
 }
 function spawnConfetti() {
   const tones = [COL.bronzeLight, COL.redBright, COL.pink, COL.ivory, COL.amber];
-  for (let i = 0; i < 240; i++) {
+  for (let i = 0; i < 340; i++) {
     S.confetti.push({
       x: door.x + door.w / 2 + (Math.random() - 0.5) * 220, y: door.y + 60 + Math.random() * 120,
       vx: (Math.random() - 0.5) * 3.4, vy: -1 - Math.random() * 3,
@@ -178,9 +178,9 @@ function handleClick(p) {
   if (inRect(p, btnHint)) { useHint(); return; }
   for (let i = 0; i < 4; i++) {
     const l = lanternAt(i);
-    if (Math.hypot(p.x - l.x, p.y - l.y) < l.r + 22) { clickLantern(i); return; }
+    if (Math.hypot(p.x - l.x, p.y - l.y) < l.r + 30) { clickLantern(i); return; }
   }
-  for (let i = 0; i < 12; i++) { const b=bottleAt(i); if (inRect(p,{x:b.x-12,y:b.y-12,w:b.w+24,h:b.h+20})) { clickBottle(i); return; } }
+  for (let i = 0; i < 12; i++) { const b=bottleAt(i); if (inRect(p,{x:b.x-16,y:b.y-16,w:b.w+32,h:b.h+26})) { clickBottle(i); return; } }
   for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0, 'E']) {
     if (inRect(p, keyAt(n))) { pressKey(n); return; }
   }
@@ -216,7 +216,7 @@ function pulseRing(x, y, r, now) {
 }
 function hintActive(target, now) {
   if (now < S.hintPulseUntil && S.hintTarget === target) return true;
-  if (S.mode === 'play' && now - S.lastActionAt > 8000) {
+  if (S.mode === 'play' && now - S.lastActionAt > 6000) {
     if (target === 'bottle' && S.stage === 1) return true;
     if (target === 'labels' && S.stage === 2) return true;
     if (target === 'lantern' && S.stage === 3) return true;
@@ -257,6 +257,14 @@ function drawRoom(now) {
     ctx.beginPath(); ctx.moveTo(bx, 532); ctx.lineTo(bx + 74, 532); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(bx, 568); ctx.lineTo(bx + 74, 568); ctx.stroke();
   }
+  // floor paw trail and drifting dust
+  for (let i = 0; i < 7; i++) paw(180 + i * 130, 632 + (i % 2) * 26, 12, COL.pink, 0.28);
+  for (let i = 0; i < 42; i++) {
+    const dx = (i * 173 + Math.sin(now / 1400 + i) * 18) % W;
+    const dy = 110 + ((i * 97 + now / 90) % 470);
+    ctx.fillStyle = 'rgba(255,214,140,0.35)';
+    ctx.beginPath(); ctx.arc(dx, dy, 2, 0, 6.29); ctx.fill();
+  }
 }
 
 function drawLanterns(now) {
@@ -289,11 +297,11 @@ function drawLanterns(now) {
     ctx.restore();
     // paw print order clue on wall under each lantern
     const orderPos = LANTERN_ORDER.indexOf(i) + 1;
-    ctx.beginPath(); ctx.arc(l.x + 44, l.y + 34, 22, 0, 6.29);
+    ctx.beginPath(); ctx.arc(l.x - 48, l.y + 38, 26, 0, 6.29);
     ctx.fillStyle = S.stage >= 3 ? '#4a3016' : 'rgba(51,34,15,0.8)'; ctx.fill();
     ctx.strokeStyle = S.stage >= 3 ? COL.bronzeLight : COL.dim; ctx.lineWidth = 2; ctx.stroke();
-    paw(l.x + 34, l.y + 34, 8, COL.pink, S.stage >= 3 ? 1 : 0.5);
-    text(String(orderPos), l.x + 53, l.y + 35, 22, S.stage >= 3 ? COL.bronzeLight : COL.dim);
+    paw(l.x - 59, l.y + 38, 9, COL.pink, S.stage >= 3 ? 1 : 0.5);
+    text(String(orderPos), l.x - 38, l.y + 39, 26, S.stage >= 3 ? COL.bronzeLight : COL.dim);
     if (hintActive('lantern', now) && i === LANTERN_ORDER[S.lanternStep]) pulseRing(l.x, l.y, l.r + 8, now);
   }
 }
@@ -311,7 +319,7 @@ function drawRack(now) {
     const b = bottleAt(i);
     const wob = S.wobble[i] && now - S.wobble[i] < 450 ? Math.sin((now - S.wobble[i]) / 45) * 4 : 0;
     const isKey = i === KEY_BOTTLE;
-    const glowOn = S.stage === 1 && isKey && (S.bottleClicks >= 2 || hintActive('bottle', now));
+    const glowOn = S.stage === 1 && isKey && (S.bottleClicks >= 1 || hintActive('bottle', now));
     ctx.save(); ctx.translate(b.x + b.w / 2 + wob, b.y + b.h); ctx.rotate(wob * 0.004);
     if (glowOn) {
       const gg = ctx.createRadialGradient(0, -46, 4, 0, -46, 66);
@@ -356,8 +364,8 @@ function drawLabelsAndKeypad(now) {
     text(LABELS[i].name, l.x + l.w / 2, l.y + 62, 30, COL.ink);
     text(LABELS[i].sub, l.x + l.w / 2, l.y + 88, 14, '#6a543a', 'center', '400');
     // the clue number, hidden in plain sight
-    text(String(LABELS[i].num), l.x + l.w / 2, l.y + 124, 48, COL.red);
-    if (i < 2) text('›', l.x + l.w + 7, l.y + 124, 34, COL.bronzeLight);
+    text(String(LABELS[i].num), l.x + l.w / 2, l.y + 124, 56, COL.red);
+    if (i < 2) text('›', l.x + l.w + 7, l.y + 124, 42, COL.bronzeLight);
     if (hintActive('labels', now)) pulseRing(l.x + l.w / 2, l.y + 124, 26, now);
   }
   // keypad panel
@@ -425,10 +433,10 @@ function drawMascots(now) {
     ctx.strokeStyle = 'rgba(201,151,63,0.7)'; ctx.lineWidth = 2; rr(x, y, w, h, 18); ctx.stroke();
   };
   // mascot speech bubble, always tells the next step
-  const speech = S.mode === 'win' ? '走得啦！' : S.stage === 1 ? '爪印指住酒架' : S.stage === 2 ? '紅色數字就係密碼' : '跟 1 2 3 4 點燈';
-  rr(820, 300 + bob, 232, 42, 16); ctx.fillStyle = 'rgba(243,233,210,0.96)'; ctx.fill();
+  const speech = S.mode === 'win' ? '走得啦，好叻！' : S.stage === 1 ? '撳酒樽，金光嗰支！' : S.stage === 2 ? '紅色大數字 4 1 9' : '下一盞係 ' + (S.lanternStep + 1) + ' 號爪印';
+  rr(806, 296 + bob, 258, 50, 16); ctx.fillStyle = 'rgba(243,233,210,0.96)'; ctx.fill();
   ctx.strokeStyle = COL.bronze; ctx.lineWidth = 2; ctx.stroke();
-  text(speech, 936, 322 + bob, 21, COL.ink);
+  text(speech, 935, 322 + bob, 23, COL.ink);
   drawMascot(catImg, 842, 356 + bob, 118, 126);
   drawMascot(sharkImg, 946, 340 - bob, 104, 140);
   // Cava the tabby, peeking from a barrel
@@ -460,7 +468,7 @@ function drawHUD(now) {
   rr(0, 0, W, 84, 0); ctx.fillStyle = COL.panel; ctx.fill();
   ctx.fillStyle = COL.bronze; ctx.fillRect(0, 82, W, 2);
   text('Cava 酒窖大逃脫', 24, 30, 27, COL.bronzeLight, 'left');
-  text(objective(), 24, 62, 19, COL.ivory, 'left', '400');
+  text(objective(), 24, 62, 21, COL.ivory, 'left', '700');
   const secs = S.mode === 'win' ? S.elapsed : S.mode === 'play' ? (now - S.startedAt) / 1000 : 0;
   const mm = String(Math.floor(secs / 60)).padStart(2, '0');
   const ss = String(Math.floor(secs % 60)).padStart(2, '0');
@@ -495,7 +503,7 @@ function drawHUD(now) {
   if (S.mode === 'play') {
     rr(btnHint.x, btnHint.y, btnHint.w, btnHint.h, 14);
     ctx.fillStyle = COL.red; ctx.fill(); ctx.strokeStyle = COL.bronzeLight; ctx.lineWidth = 3; ctx.stroke();
-    text('提示 Hint', btnHint.x + btnHint.w / 2, btnHint.y + btnHint.h / 2 + 1, 24, COL.ivory);
+    text('提示 Hint', btnHint.x + btnHint.w / 2, btnHint.y + btnHint.h / 2 + 1, 27, COL.ivory);
   }
   text('P 暫停  M 聲音  R 重開', 760, 647, 16, COL.dim, 'left', '400');
   // message toast
@@ -528,14 +536,14 @@ function drawTitle(now) {
 }
 
 function score() {
-  const base = 10000;
+  const base = 12000;
   const timePenalty = Math.floor(S.elapsed) * 12;
-  const hintPenalty = S.hints * 250;
+  const hintPenalty = S.hints * 150;
   return Math.max(1000, base - timePenalty - hintPenalty);
 }
 function stars() {
-  if (S.elapsed <= 210 && S.hints <= 2) return 3;
-  if (S.elapsed <= 420 && S.hints <= 5) return 2;
+  if (S.elapsed <= 240 && S.hints <= 3) return 3;
+  if (S.elapsed <= 480 && S.hints <= 6) return 2;
   return 1;
 }
 function drawWin(now) {

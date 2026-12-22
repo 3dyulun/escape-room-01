@@ -35,3 +35,5 @@ Serve the game folder with any static server, or from the repository root:
 Then open http://localhost:8080. No build step and no network requests.
 
 V2 polish: bigger click targets, clearer step-by-step objective and mascot speech bubble, key glow after two clicks, idle hint pulse sooner, larger label numbers and lantern order badges, richer cellar detail, gentler hint cost and star thresholds. Same three locks, no harder.
+
+V3 polish: even bigger lanterns, keypad and hint button, key glow after one click, idle hints sooner, larger label numbers and order badges, mascot speech naming the next lantern, denser cellar with paw trail and drifting dust, more confetti and gentler scoring. Same three locks, no harder.
